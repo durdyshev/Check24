@@ -1,5 +1,6 @@
 package com.example.check24.ui
 
+import android.R
 import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Bitmap
@@ -7,6 +8,9 @@ import android.os.Bundle
 import android.text.TextUtils
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.deltaa.deltax.database.SqlDatabase
 import com.example.check24.databinding.ActivityAddItemBinding
 import com.example.check24.model.SaleData
@@ -28,6 +32,7 @@ class AddItem : AppCompatActivity() {
         setContentView(binding.root)
         initLiveDataObjects()
         initClickListeners()
+        hideSystemUI()
     }
 
     private fun initLiveDataObjects() {
@@ -109,5 +114,22 @@ class AddItem : AppCompatActivity() {
             null
         }
 
+    }
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            hideSystemUI()
+        }
+    }
+    private fun hideSystemUI() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(
+            window,
+            window.decorView.findViewById(R.id.content)
+        ).let { controller ->
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
     }
 }
