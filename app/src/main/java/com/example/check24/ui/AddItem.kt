@@ -45,9 +45,14 @@ class AddItem : AppCompatActivity() {
             binding.addItemPrice.setText(sharedPreferences.getString("price", ""))
         }
 
-        if (image != null) {
-            binding.addItemPricePhoto.setImageBitmap(image)
+        try {
+            if (image != null) {
+                binding.addItemPricePhoto.setImageBitmap(image)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
+
     }
 
     private fun initClickListeners() {
@@ -68,6 +73,10 @@ class AddItem : AppCompatActivity() {
                 val saleData = SaleData(title = title, desc = desc, price = price, image = image)
                 if (sqlDatabase.addSaleItem(saleData) > 0) {
                     Toast.makeText(this, "Data Is Successfully Saved", Toast.LENGTH_LONG).show()
+                    editor.putString("title", "")
+                    editor.putString("desc", "")
+                    editor.putString("price", "")
+                    editor.commit()
                     startActivity(Intent(this, ListActivity::class.java))
                     finish()
                 } else {
@@ -90,7 +99,7 @@ class AddItem : AppCompatActivity() {
     }
 
     private fun bitmapToByteArray(bitmap: Bitmap?): ByteArray? {
-        return if (bitmap != null) {
+        return if (bitmap != null && !bitmap.isRecycled) {
             val stream = ByteArrayOutputStream()
             bitmap.compress(Bitmap.CompressFormat.JPEG, 10, stream)
             val byteArray: ByteArray = stream.toByteArray()

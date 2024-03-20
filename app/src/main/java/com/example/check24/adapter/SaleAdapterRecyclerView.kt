@@ -49,7 +49,7 @@ class SaleAdapterRecyclerView(
         fun bindView(item: SaleData) {
             title.text = item.title
             desc.text = item.desc
-            price.text = item.price.toString() + "€"
+            price.text = item.price.toString() + " €"
             imageView.setImageBitmap(byteArrayToBitmap(item.image))
 
         }
