@@ -1,8 +1,8 @@
-package com.example.check24
+package com.example.check24.ui
 
 import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
 import com.example.check24.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
