@@ -12,9 +12,11 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.annotation.RequiresApi
-import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
@@ -23,29 +25,40 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import com.example.check24.databinding.ActivityTakePhotoBinding
+import androidx.fragment.app.Fragment
+import com.example.check24.R
+import com.example.check24.databinding.FragmentTakePhotoBinding
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.concurrent.ExecutionException
 
-class TakePhoto : AppCompatActivity() {
+class TakePhoto : Fragment() {
+    private lateinit var binding: FragmentTakePhotoBinding
     private lateinit var processCameraProvider: ProcessCameraProvider
     private var imageCapture: ImageCapture? = null
-    private lateinit var binding: ActivityTakePhotoBinding
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+    }
 
     companion object {
         private const val FILENAME_FORMAT = "yyyy-MM-dd-HH-mm-ss-SSS"
 
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityTakePhotoBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        // Inflate the layout for this fragment
+        binding = FragmentTakePhotoBinding.inflate(layoutInflater, container, false)
         if (requestRuntimePermission()) {
             initThis()
         }
+        return binding.root
+
+
     }
 
     private fun initThis() {
@@ -76,7 +89,7 @@ class TakePhoto : AppCompatActivity() {
         // Create output options object which contains file + metadata
         val outputOptions = ImageCapture.OutputFileOptions
             .Builder(
-                contentResolver,
+                requireContext().contentResolver,
                 MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
                 contentValues
             )
@@ -86,26 +99,24 @@ class TakePhoto : AppCompatActivity() {
         // been taken
         imageCapture.takePicture(
             outputOptions,
-            ContextCompat.getMainExecutor(this),
+            ContextCompat.getMainExecutor(requireContext()),
             object : ImageCapture.OnImageSavedCallback {
                 override fun onError(exc: ImageCaptureException) {
                     Log.e("Camera", "Photo capture failed: ${exc.message}", exc)
                 }
 
                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                    AddItem.image=(if (lensFacing == CameraSelector.DEFAULT_BACK_CAMERA) {
+                    AddItem.image = (if (lensFacing == CameraSelector.DEFAULT_BACK_CAMERA) {
                         BitmapFactory.decodeStream(
-                            contentResolver.openInputStream(output.savedUri!!)
+                            requireContext().contentResolver.openInputStream(output.savedUri!!)
                         ).rotate(90F)
                     } else {
                         BitmapFactory.decodeStream(
-                            contentResolver.openInputStream(output.savedUri!!)
+                            requireContext().contentResolver.openInputStream(output.savedUri!!)
                         ).rotate(270F)
                     })
                     File(getRealPathFromURI(output.savedUri!!)!!).delete()
-                    val intent = Intent(this@TakePhoto, AddItem::class.java)
-                    startActivity(intent)
-                    finish()
+                    MainActivity.navController.navigate(R.id.addItem)
                 }
             }
         )
@@ -126,7 +137,7 @@ class TakePhoto : AppCompatActivity() {
     }
 
     private fun startCamera() {
-        val cameraFuture = ProcessCameraProvider.getInstance(this)
+        val cameraFuture = ProcessCameraProvider.getInstance(requireContext())
         cameraFuture.addListener({
             imageCapture = ImageCapture.Builder()
                 .setTargetRotation(binding.fragmentTakePhotoPreview.display.rotation)
@@ -154,12 +165,13 @@ class TakePhoto : AppCompatActivity() {
             } catch (e: InterruptedException) {
                 e.printStackTrace()
             }
-        }, ContextCompat.getMainExecutor(this))
+        }, ContextCompat.getMainExecutor(requireContext()))
     }
 
     fun getRealPathFromURI(contentUri: Uri): String? {
         val result: String?
-        val cursor: Cursor? = contentResolver.query(contentUri, null, null, null, null)
+        val cursor: Cursor? =
+            requireContext().contentResolver.query(contentUri, null, null, null, null)
         if (cursor == null) {
             result = contentUri.path
         } else {
@@ -174,13 +186,13 @@ class TakePhoto : AppCompatActivity() {
     private fun requestRuntimePermission(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             if (ActivityCompat.checkSelfPermission(
-                    this,
+                    requireContext(),
                     android.Manifest.permission.CAMERA
                 )
                 != PackageManager.PERMISSION_GRANTED
             ) {
                 ActivityCompat.requestPermissions(
-                    this,
+                    requireActivity(),
                     arrayOf(android.Manifest.permission.CAMERA),
                     13
                 )
@@ -190,13 +202,13 @@ class TakePhoto : AppCompatActivity() {
         //android 13 permission request
         else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ActivityCompat.checkSelfPermission(
-                    this,
+                    requireContext(),
                     android.Manifest.permission.CAMERA
                 )
                 != PackageManager.PERMISSION_GRANTED
             ) {
                 ActivityCompat.requestPermissions(
-                    this,
+                    requireActivity(),
                     arrayOf(android.Manifest.permission.CAMERA),
                     13
                 )
@@ -216,22 +228,15 @@ class TakePhoto : AppCompatActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 13) {
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(this, "Permission Granted", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Permission Granted", Toast.LENGTH_SHORT).show()
                 initThis()
             } else
                 ActivityCompat.requestPermissions(
-                    this,
+                    requireActivity(),
                     arrayOf(android.Manifest.permission.WRITE_EXTERNAL_STORAGE),
                     13
                 )
         }
     }
 
-
-   /* override fun onResume() {
-        super.onResume()
-        if (requestRuntimePermission()) {
-            initThis()
-        }
-    }*/
 }

@@ -1,34 +1,37 @@
 package com.example.check24.ui
 
-import android.R
-import android.content.Intent
+import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.navigation.NavController
+import androidx.navigation.fragment.NavHostFragment
+import com.example.check24.R
 import com.example.check24.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
+    private lateinit var navHostFragment: NavHostFragment
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        initClickListeners()
         hideSystemUI()
+        initNav()
     }
-
-    private fun initClickListeners() {
-        binding.start.setOnClickListener {
-            startActivity(Intent(this, ListActivity::class.java))
-        }
+    private fun initNav() {
+        navHostFragment =
+            supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        navController = navHostFragment.navController
     }
     private fun hideSystemUI() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(
             window,
-            window.decorView.findViewById(R.id.content)
+            window.decorView.findViewById(android.R.id.content)
         ).let { controller ->
             controller.hide(WindowInsetsCompat.Type.systemBars())
             controller.systemBarsBehavior =
@@ -40,5 +43,9 @@ class MainActivity : AppCompatActivity() {
         if (hasFocus) {
             hideSystemUI()
         }
+    }
+    companion object {
+        @SuppressLint("StaticFieldLeak")
+        lateinit var navController: NavController
     }
 }

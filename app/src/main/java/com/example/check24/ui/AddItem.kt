@@ -1,43 +1,51 @@
 package com.example.check24.ui
 
-import android.R
 import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.text.TextUtils
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
+import androidx.fragment.app.Fragment
 import com.deltaa.deltax.database.SqlDatabase
-import com.example.check24.databinding.ActivityAddItemBinding
+import com.example.check24.R
+import com.example.check24.databinding.FragmentAddItemBinding
 import com.example.check24.model.SaleData
 import java.io.ByteArrayOutputStream
 
-class AddItem : AppCompatActivity() {
-    private lateinit var binding: ActivityAddItemBinding
+class AddItem : Fragment() {
+    private lateinit var binding: FragmentAddItemBinding
     private lateinit var sqlDatabase: SqlDatabase
     private lateinit var sharedPreferences: SharedPreferences
     private lateinit var editor: SharedPreferences.Editor
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+    }
 
     companion object {
         var image: Bitmap? = null
+
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityAddItemBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        // Inflate the layout for this fragment
+        binding = FragmentAddItemBinding.inflate(layoutInflater, container, false)
         initLiveDataObjects()
         initClickListeners()
-        hideSystemUI()
+        return binding.root
     }
 
     private fun initLiveDataObjects() {
-        sqlDatabase = SqlDatabase(this)
-        sharedPreferences = getSharedPreferences("ReserveValues", MODE_PRIVATE)
+        sqlDatabase = SqlDatabase(requireContext())
+        sharedPreferences = requireContext().getSharedPreferences("ReserveValues", AppCompatActivity.MODE_PRIVATE)
         editor = sharedPreferences.edit()
 
         if (sharedPreferences.getString("title", "") != "") {
@@ -77,15 +85,14 @@ class AddItem : AppCompatActivity() {
                 }
                 val saleData = SaleData(title = title, desc = desc, price = price, image = image)
                 if (sqlDatabase.addSaleItem(saleData) > 0) {
-                    Toast.makeText(this, "Data Is Successfully Saved", Toast.LENGTH_LONG).show()
+                    Toast.makeText(requireContext(), "Data Is Successfully Saved", Toast.LENGTH_LONG).show()
                     editor.putString("title", "")
                     editor.putString("desc", "")
                     editor.putString("price", "")
                     editor.commit()
-                    startActivity(Intent(this, ListActivity::class.java))
-                    finish()
+                    MainActivity.navController.navigate(R.id.list)
                 } else {
-                    Toast.makeText(this, "Data Not Saved", Toast.LENGTH_LONG).show()
+                    Toast.makeText(requireContext(), "Data Not Saved", Toast.LENGTH_LONG).show()
                 }
 
             }
@@ -98,8 +105,7 @@ class AddItem : AppCompatActivity() {
             editor.putString("desc", desc)
             editor.putString("price", price)
             editor.commit()
-            startActivity(Intent(this, TakePhoto::class.java))
-
+            MainActivity.navController.navigate(R.id.takePhoto)
         }
     }
 
@@ -114,22 +120,5 @@ class AddItem : AppCompatActivity() {
             null
         }
 
-    }
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) {
-            hideSystemUI()
-        }
-    }
-    private fun hideSystemUI() {
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(
-            window,
-            window.decorView.findViewById(R.id.content)
-        ).let { controller ->
-            controller.hide(WindowInsetsCompat.Type.systemBars())
-            controller.systemBarsBehavior =
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
     }
 }

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".ui.ListActivity">
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:context=".ui.List">
 
     <TextView
         android:id="@+id/textView2"
@@ -13,9 +13,9 @@
         android:background="@drawable/ic_login_linear_layout_border"
         android:gravity="center_horizontal|center_vertical"
         android:text="Your Items"
-        android:textStyle="bold"
         android:textColor="@color/white"
         android:textSize="27sp"
+        android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />

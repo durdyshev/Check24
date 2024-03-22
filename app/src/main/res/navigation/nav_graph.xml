@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/list">
+    <fragment
+        android:id="@+id/list"
+        android:name="com.example.check24.ui.List"
+        android:label="fragment_list"
+        tools:layout="@layout/fragment_list" />
+    <fragment
+        android:id="@+id/addItem"
+        android:name="com.example.check24.ui.AddItem"
+        android:label="fragment_add_item"
+        tools:layout="@layout/fragment_add_item" />
+    <fragment
+        android:id="@+id/takePhoto"
+        android:name="com.example.check24.ui.TakePhoto"
+        android:label="fragment_take_photo"
+        tools:layout="@layout/fragment_take_photo" />
+</navigation>
