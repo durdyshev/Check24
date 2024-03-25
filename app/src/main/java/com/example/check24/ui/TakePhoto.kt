@@ -1,7 +1,6 @@
 package com.example.check24.ui
 
 import android.content.ContentValues
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.database.Cursor
 import android.graphics.Bitmap
@@ -26,7 +25,6 @@ import androidx.camera.view.PreviewView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import com.example.check24.R
 import com.example.check24.databinding.FragmentTakePhotoBinding
 import java.io.File
 import java.text.SimpleDateFormat
@@ -116,7 +114,8 @@ class TakePhoto : Fragment() {
                         ).rotate(270F)
                     })
                     File(getRealPathFromURI(output.savedUri!!)!!).delete()
-                    MainActivity.navController.navigate(R.id.addItem)
+                    MainActivity.navController.popBackStack()
+                    AddItem.photoTaken=1
                 }
             }
         )

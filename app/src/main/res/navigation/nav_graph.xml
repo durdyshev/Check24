@@ -13,10 +13,20 @@
         android:id="@+id/addItem"
         android:name="com.example.check24.ui.AddItem"
         android:label="fragment_add_item"
-        tools:layout="@layout/fragment_add_item" />
+        tools:layout="@layout/fragment_add_item">
+        <argument
+            android:name="id"
+            app:argType="integer"
+            android:defaultValue="0" />
+    </fragment>
     <fragment
         android:id="@+id/takePhoto"
         android:name="com.example.check24.ui.TakePhoto"
         android:label="fragment_take_photo"
         tools:layout="@layout/fragment_take_photo" />
+    <fragment
+        android:id="@+id/startupWizard"
+        android:name="com.example.check24.ui.StartupWizard"
+        android:label="fragment_startup_wizard"
+        tools:layout="@layout/fragment_startup_wizard" />
 </navigation>

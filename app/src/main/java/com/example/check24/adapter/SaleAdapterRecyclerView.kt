@@ -18,7 +18,7 @@ class SaleAdapterRecyclerView(
     private var saleItemList: ArrayList<SaleData>,
 
     ) : RecyclerView.Adapter<SaleAdapterRecyclerView.ViewHolder>() {
-    private var onClickSettings: ((SaleData) -> Unit)? = null
+    private var onClickItem: ((SaleData) -> Unit)? = null
 
     override fun onCreateViewHolder(
         parent: ViewGroup,
@@ -35,7 +35,7 @@ class SaleAdapterRecyclerView(
         holder.bindView(item)
 
         holder.itemView.setOnClickListener {
-            onClickSettings!!.invoke(item)
+            onClickItem!!.invoke(item)
         }
     }
 
@@ -46,11 +46,16 @@ class SaleAdapterRecyclerView(
         private val price: TextView = itemView.findViewById(R.id.sale_layout_item_price)
 
 
+        @SuppressLint("SetTextI18n", "UseCompatLoadingForDrawables")
         fun bindView(item: SaleData) {
             title.text = item.title
             desc.text = item.desc
             price.text = item.price.toString() + " €"
-            imageView.setImageBitmap(byteArrayToBitmap(item.image))
+            if (item.image != null) {
+                imageView.setImageBitmap(byteArrayToBitmap(item.image))
+            } else {
+                imageView.setImageDrawable(context.getDrawable(R.drawable.ic_launcher_foreground))
+            }
 
         }
     }
@@ -60,11 +65,11 @@ class SaleAdapterRecyclerView(
     }
 
     fun setOnClickItem(callback: (SaleData) -> Unit) {
-        this.onClickSettings = callback
+        this.onClickItem = callback
     }
 
-    fun deleteItem(table: SaleData) {
-        val index = this.saleItemList.indexOf(table)
+    fun deleteItem(saleData: SaleData) {
+        val index = this.saleItemList.indexOf(saleData)
         this.saleItemList.removeAt(index)
         this.notifyItemRemoved(index)
     }
@@ -74,7 +79,8 @@ class SaleAdapterRecyclerView(
         this.saleItemList = arrayList
         notifyDataSetChanged()
     }
-    private fun byteArrayToBitmap(imageData: ByteArray?): Bitmap {
-        return BitmapFactory.decodeByteArray(imageData, 0, imageData!!.size)
-    }
+}
+
+private fun byteArrayToBitmap(imageData: ByteArray): Bitmap? {
+    return BitmapFactory.decodeByteArray(imageData, 0, imageData.size)
 }
